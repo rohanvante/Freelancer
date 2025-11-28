@@ -1,0 +1,137 @@
+
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                      String    @id @default(auto()) @map("_id") @db.ObjectId // <--- ADDED @default(auto())
+  name                    String
+  email                   String    @unique
+  passwordHash            String
+  role                    String    @default("freelancer")
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  resumeUrl               String?
+  skills                  String[]
+  videoPresentationUrl    String?
+  voicePresentationUrl    String?
+  workPreference          String?
+  notificationSettings    Json?
+  experienceLevel         String?
+  preferredClients        String?
+
+  projects                Project[]
+  applications            Application[]
+  sentMessages            Message[] @relation("SentMessages")
+  receivedMessages        Message[] @relation("ReceivedMessages")
+  conversationsAsFreelancer Conversation[] @relation("FreelancerConversations")
+  conversationsAsClient   Conversation[] @relation("ClientConversations")
+  jobsCreated             Job[] @relation("ClientJobs")
+}
+
+model Project {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  description  String?
+  mediaUrls    String[]
+  skillsUsed   String[]
+  freelancer   User      @relation(fields: [freelancerId], references: [id])
+  freelancerId String    @db.ObjectId
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Job {
+  id                String        @id @default(auto()) @map("_id") @db.ObjectId
+  title             String
+  description       String
+  salary            Float?
+  duration          String?
+  employerInfo      String?
+  requiredSkills    String[]
+  learningVideoUrl  String?
+  client            User          @relation("ClientJobs", fields: [clientId], references: [id])
+  clientId          String        @db.ObjectId
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  applications      Application[]
+}
+
+model Application {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  job          Job       @relation(fields: [jobId], references: [id])
+  jobId        String    @db.ObjectId
+  freelancer   User      @relation(fields: [freelancerId], references: [id])
+  freelancerId String    @db.ObjectId
+  coverLetter  String?
+  status       String    @default("Pending")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  workSubmissionId String? @unique @db.ObjectId
+  workSubmission   WorkSubmission? @relation(fields: [workSubmissionId], references: [id])
+
+  conversationId   String? @unique @db.ObjectId
+  conversation     Conversation? @relation(fields: [conversationId], references: [id])
+
+  paymentId        String? @unique @db.ObjectId
+  payment          Payment? @relation(fields: [paymentId], references: [id])
+}
+
+model Message {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  conversationId String   @db.ObjectId
+  sender         User     @relation("SentMessages", fields: [senderId], references: [id])
+  senderId       String   @db.ObjectId
+  receiver       User     @relation("ReceivedMessages", fields: [receiverId], references: [id])
+  receiverId     String   @db.ObjectId
+  content        String
+  createdAt      DateTime @default(now())
+}
+
+model Conversation {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  application   Application?
+  applicationId String    @unique @db.ObjectId
+  freelancer    User      @relation("FreelancerConversations", fields: [freelancerId], references: [id])
+  freelancerId  String    @db.ObjectId
+  client        User      @relation("ClientConversations", fields: [clientId], references: [id])
+  clientId      String    @db.ObjectId
+  messages      Message[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model WorkSubmission {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  application   Application?
+  applicationId String    @unique @db.ObjectId
+  fileUrls      String[]
+  submissionDate DateTime @default(now())
+  status        String    @default("Pending Approval")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Payment {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  application   Application?
+  applicationId String    @unique @db.ObjectId
+  amount        Float
+  status        String    @default("Pending")
+  transactionId String?
+  paymentGateway String?
+  escrowStatus  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+

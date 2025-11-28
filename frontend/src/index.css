@@ -1,0 +1,34 @@
+@tailwind base;
+    @tailwind components;
+    @tailwind utilities;
+
+    /* Apply Spline Sans and Noto Sans globally and some basic styling */
+    body {
+      font-family: "Spline Sans", "Noto Sans", sans-serif; /* Use the new fonts */
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      background-color: #111518; /* Dark background from your design */
+      color: #ffffff; /* White text for dark background */
+    }
+
+    /* Basic reset for elements */
+    h1, h2, h3, h4, h5, h6, p {
+      margin: 0;
+      padding: 0;
+    }
+    body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}

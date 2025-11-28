@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+sentence-transformers
+pdfminer.six
+python-docx
+spacy
+pymongo
+python-multipart
+scikit-learn
+numpy
+sentence-transformers
